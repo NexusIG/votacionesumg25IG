@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Votación Señorita UMG</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      /* --- ÚNICO CAMBIO #1: FONDO DE IMAGEN AGREGADO --- */
+      body {
+          background: url('fondo1.png') no-repeat center center fixed;
+          background-size: cover;
+          background-color: #121212; /* Color de respaldo si no carga la imagen */
+          color: white;
+          font-family: Arial, sans-serif;
+          margin: 0;
+      }
+      .candidatas-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        justify-content: center;
+        margin-bottom: 20px;
+        padding: 0 10px;
+      }
+      .candidata-card {
+        background: rgba(0, 0, 0, 0.6);
+        border-radius: 12px;
+        padding: 12px;
+        width: 180px;
+        color: #ffbf00;
+        text-align: center;
+        cursor: pointer;
+        transition: transform 0.2s;
+        user-select: none;
+        border: 2px solid rgba(255, 191, 0, 0.5);
+      }
+      .candidata-card:hover:not(.votado) {
+        transform: scale(1.05);
+        box-shadow: 0 0 10px #ffbf00;
+      }
+      .candidata-card.votado {
+        border: 3px solid #4caf50;
+        cursor: default;
+        opacity: 0.8;
+      }
+      .candidata-card img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 8px;
+      }
+      .candidata-nombre {
+        font-weight: bold;
+        font-size: 1.1em;
+        margin-bottom: 4px;
+      }
+      .candidata-facultad {
+        font-size: 0.9em;
+        font-style: italic;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        padding: 10px 20px;
+        background: #000;
+        margin-bottom: 20px;
+      }
+      header h1 {
+        color: #ffbf00;
+        margin: 0;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      }
+      footer {
+        text-align: center;
+        color: #ffbf00;
+        margin-top: 40px;
+        padding: 15px;
+        padding-bottom: 80px; /* Espacio para botones */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #000;
+      }
+      .lista-resultados {
+        max-width: 700px;
+        margin: 40px auto 20px auto;
+        background: rgba(0, 0, 0, 0.4);
+        border-radius: 8px;
+        padding: 10px 20px;
+      }
+      .resultado-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        color: #ffbf00;
+        font-size: 1.1em;
+        border-bottom: 1px solid rgba(255, 191, 0, 0.2);
+      }
+      .resultado-item:last-child {
+        border-bottom: none;
+      }
+      .resultado-item .nombre { font-weight: bold; }
+      .resultado-item .detalle { font-weight: normal; color: #f0f0f0; }
+
+      /* --- ÚNICO CAMBIO #2: POSICIÓN DE BOTONES SOCIALES CORREGIDA --- */
+      .social {
+        position: fixed;
+        top: 50%;
+        left: 20px;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column; /* Vertical */
+        gap: 15px;
+        z-index: 1000;
+      }
+      .social a img {
+        width: 40px;
+        height: 40px;
+        transition: transform 0.2s ease;
+      }
+      .social a:hover img {
+        transform: scale(1.15);
+      }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="UMG.png" alt="UMG" class="logo" style="height:50px; margin-right:12px;" />
+        <h1 id="titulo-votacion">Elección Señorita UMG</h1>
+    </header>
+
+    <main>
+        <section id="candidatas-votacion" class="candidatas-container"></section>
+        
+        <div id="lista-resultados" class="lista-resultados"></div>
+
+        <section class="grafica" style="max-width: 700px; margin: 20px auto;">
+            <h2 style="color:#ffbf00; text-align:center;">Resultados en Tiempo Real</h2>
+            <canvas id="chartResultados" style="background: rgba(0,0,0,0.6); border-radius: 12px; padding: 20px;"></canvas>
+        </section>
+    </main>
+
+    <footer>
+        <p>© Universidad Mariano Gálvez</p>
+    </footer>
+
+    <div class="social">
+      <a href="https://www.facebook.com/capellaniaumg" target="_blank" title="Capellanía UMG"><img src="capellani.png" alt="Capellanía UMG" /></a>
+      <a href="https://www.facebook.com/u.marianogalvez" target="_blank" title="Facebook UMG"><img src="https://img.icons8.com/ios-filled/50/ffffff/facebook.png" alt="Facebook" /></a>
+      <a href="https://www.youtube.com/@umarianogalvez" target="_blank" title="YouTube UMG"><img src="https://img.icons8.com/ios-filled/50/ffffff/youtube-play.png" alt="YouTube" /></a>
+      <a href="https://www.instagram.com/marianogalvez" target="_blank" title="Instagram UMG"><img src="https://img.icons8.com/ios-filled/50/ffffff/instagram-new.png" alt="Instagram" /></a>
+      <a href="https://www.tiktok.com/@u.marianogalvez" target="_blank" title="TikTok UMG"><img src="https://img.icons8.com/ios-filled/50/ffffff/tiktok.png" alt="TikTok" /></a>
+      <a href="https://es.linkedin.com/school/universidad-mariano-g-lvez-de-guatemala" target="_blank" title="LinkedIn UMG"><img src="https://img.icons8.com/ios-filled/50/ffffff/linkedin.png" alt="LinkedIn" /></a>
+      <a href="https://ssg.umg.edu.gt" target="_blank" title="Sismos UMG"><img src="sismos.png" alt="Sismos" /></a>
+      <a href="https://radio.umg.edu.gt" target="_blank" title="Radio UMG"><img src="https://img.icons8.com/ios-filled/50/ffffff/headphones.png" alt="Radio" /></a>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, getDoc, runTransaction, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAuZKYBiZ0-dSbIjbMSoCMpiVL9pECxJyc",
+            authDomain: "sistema-de-votacion-67240.firebaseapp.com",
+            projectId: "sistema-de-votacion-67240",
+            storageBucket: "sistema-de-votacion-67240.firebasestorage.app",
+            messagingSenderId: "1014563631574",
+            appId: "1:1014563631574:web:79e13de4a5032b0555f477",
+            measurementId: "G-WB9H19GXLN"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const votacionId = urlParams.get('id');
+        
+        const votadoKey = votacionId ? `votoEmitido_${votacionId}` : null;
+        let votoEmitido = votadoKey ? localStorage.getItem(votadoKey) : null;
+
+        const candidatasContainer = document.getElementById('candidatas-votacion');
+        const tituloVotacionH1 = document.getElementById('titulo-votacion');
+        const listaResultadosDiv = document.getElementById('lista-resultados');
+        const ctx = document.getElementById('chartResultados').getContext('2d');
+        let chart;
+
+        async function cargarEncuesta() {
+            if (!votacionId) {
+                document.body.innerHTML = '<h1 style="text-align: center; margin-top: 50px;">No se encontró la encuesta. Por favor, usa un enlace válido.</h1>';
+                return;
+            }
+            try {
+                const docRef = doc(db, "encuestas", votacionId);
+                const docSnap = await getDoc(docRef);
+                if (!docSnap.exists() || docSnap.data().bloqueada) {
+                    document.body.innerHTML = `<h1 style="color: #ffbf00; text-align: center; margin-top: 50px;">Esta votación ha sido cerrada o no existe.</h1>`;
+                    return;
+                }
+                const encuesta = docSnap.data();
+                tituloVotacionH1.textContent = encuesta.titulo;
+                mostrarCandidatas(encuesta.elementos);
+                mostrarResultadosDetallados(encuesta.elementos);
+                crearGrafica(encuesta.elementos);
+                iniciarListener();
+            } catch (error) {
+                console.error('Error al cargar encuesta:', error);
+            }
+        }
+
+        function mostrarCandidatas(candidatas) {
+            candidatasContainer.innerHTML = '';
+            candidatas.forEach((cand) => {
+                const card = document.createElement('div');
+                card.classList.add('candidata-card');
+                if (votoEmitido && votoEmitido === cand.nombre) {
+                    card.classList.add('votado');
+                }
+                card.innerHTML = `<img src="${cand.foto || 'https://via.placeholder.com/180x180?text=Foto'}" alt="${cand.nombre}" /><div class="candidata-nombre">${cand.nombre}</div><div class="candidata-facultad">${cand.facultad}</div>`;
+                if (!votoEmitido) {
+                    card.addEventListener('click', () => votar(cand.nombre));
+                }
+                candidatasContainer.appendChild(card);
+            });
+        }
+        
+        function mostrarResultadosDetallados(elementos) {
+            const totalVotos = elementos.reduce((sum, el) => sum + (el.votos || 0), 0);
+            listaResultadosDiv.innerHTML = '';
+            elementos.sort((a, b) => (b.votos || 0) - (a.votos || 0))
+            .forEach(el => {
+                const votos = el.votos || 0;
+                const porcentaje = totalVotos > 0 ? ((votos / totalVotos) * 100).toFixed(2) : "0.00";
+                const item = document.createElement('div');
+                item.className = 'resultado-item';
+                item.innerHTML = `
+                    <span class="nombre">${el.nombre}</span>
+                    <span class="detalle">${votos} votos (${porcentaje}%)</span>
+                `;
+                listaResultadosDiv.appendChild(item);
+            });
+        }
+
+        async function votar(nombreCandidata) {
+            if (votoEmitido) {
+                alert('Ya has emitido tu voto.'); return;
+            }
+            try {
+                const encuestaRef = doc(db, "encuestas", votacionId);
+                await runTransaction(db, async (transaction) => {
+                    const docSnap = await transaction.get(encuestaRef);
+                    if (!docSnap.exists() || docSnap.data().bloqueada) throw new Error("Votación cerrada.");
+                    const elementos = docSnap.data().elementos;
+                    const idx = elementos.findIndex(e => e.nombre === nombreCandidata);
+                    if (idx < 0) throw new Error('Candidata no encontrada');
+                    elementos[idx].votos = (elementos[idx].votos || 0) + 1;
+                    transaction.update(encuestaRef, { elementos });
+                });
+                localStorage.setItem(votadoKey, nombreCandidata);
+                votoEmitido = nombreCandidata;
+                alert('¡Voto registrado con éxito!');
+                const encuestaActualizada = (await getDoc(encuestaRef)).data();
+                mostrarCandidatas(encuestaActualizada.elementos);
+            } catch (error) {
+                console.error('Error al votar:', error);
+                alert(error.message || 'Error al registrar el voto.');
+                window.location.reload();
+            }
+        }
+
+        function crearGrafica(candidatas) {
+            if (chart) chart.destroy();
+            chart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: candidatas.map(c => c.nombre),
+                    datasets: [{
+                        label: 'Votos',
+                        data: candidatas.map(c => c.votos || 0),
+                        backgroundColor: 'rgba(255, 191, 0, 0.8)',
+                        borderColor: 'rgba(255, 191, 0, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { ticks: { color: 'white', stepSize: 1, beginAtZero: true }, grid: { color: 'rgba(255,255,255,0.2)' } },
+                        x: { ticks: { color: 'white' }, grid: { color: 'rgba(255,255,255,0.2)' } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function iniciarListener() {
+            if (!votacionId) return;
+            const encuestaRef = doc(db, "encuestas", votacionId);
+            const unsubscribe = onSnapshot(encuestaRef, (docSnap) => {
+                if (!docSnap.exists() || docSnap.data().bloqueada) {
+                    document.body.innerHTML = '<h1>Esta encuesta ya no está disponible.</h1>';
+                    unsubscribe();
+                    return;
+                }
+                const encuesta = docSnap.data();
+                mostrarResultadosDetallados(encuesta.elementos);
+                crearGrafica(encuesta.elementos);
+            });
+        }
+
+        cargarEncuesta();
+    </script>
+</body>
+</html>
